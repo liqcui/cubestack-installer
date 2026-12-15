@@ -1,6 +1,8 @@
 # ============================================================
-# CephFilesystemSubVolumeGroup: ephemeral / durable(§9.1)
+# CephFilesystemSubVolumeGroup: csi / ephemeral / durable(§9.1)
 # 按生命周期类型而非 workload 划分:
+#   csi       = ceph-csi 默认 subvolume group; 显式创建以保证 /volumes/csi
+#               在首个动态 PVC 之前就存在(平台静态管理卷 rootPath 默认指向它)
 #   ephemeral = 随 DevEnvironment/Agent 生灭的工作区(§11, Delete)
 #   durable   = 长期保留的平台共享数据(Skill Marketplace 等, Retain)
 # models group 已废弃(Model 仓库走 RGW, §10), 不再创建。
@@ -8,6 +10,14 @@
 #   status.info.clusterID(见 cephfs/02-storageclass-cephfs.yaml 注释)。
 # 模板变量: __NAMESPACE__(由 03_ceph_csi.sh sed 替换)
 # ============================================================
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystemSubVolumeGroup
+metadata:
+  name: csi                   # ceph-csi 默认 group; 不依赖首个动态 PVC 的副作用
+  namespace: __NAMESPACE__
+spec:
+  filesystemName: cephfs
+---
 apiVersion: ceph.rook.io/v1
 kind: CephFilesystemSubVolumeGroup
 metadata:

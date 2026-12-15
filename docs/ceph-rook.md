@@ -633,8 +633,10 @@ CEPH_NODES="node1"        # 可选; 留空按 CEPH_NODE_ROLE(默认 master)
 > 资源 YAML(`deployments/cubestack-addon/rook/{rbd,cephfs,rgw}/`)对齐 §9-§21 规划。
 > 本文档 §1-§8 保留基础设计, 新能力汇总如下:
 
-### §9 CephFS subvolume groups(ephemeral / durable)
+### §9 CephFS subvolume groups(csi / ephemeral / durable)
 - 资源: `rook/cephfs/03-subvolumegroups.yaml`(由 03_ceph_csi.sh 自动 apply)
+- `csi`: ceph-csi 默认 group, 显式创建以保证 `/volumes/csi` 在首个动态 PVC 前存在
+  (平台静态管理卷 `storage.rootPath` 默认指向它; external 官方导出脚本也会创建该组)
 - 动态 SC 路由到 group: `tools/k8s/cephfs-group-route.sh apply`(取 group clusterID → patch SC)
 
 ### §10 Model 仓库(RGW / S3)

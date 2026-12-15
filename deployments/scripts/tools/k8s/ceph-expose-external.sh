@@ -641,6 +641,16 @@ apply_main() {
         done
         [ "${_FS_ACTIVE}" = "1" ] && ok "  外部 CephFilesystem ${EXT_FS} MDS active" \
             || warn "  MDS 300s 内未 active(检查 rook operator 日志; 消费方 CephFS SC 将暂不可用)"
+        # 默认 csi subvolume group: 消费方平台静态管理卷 rootPath=/volumes/csi 依赖它。
+        # 官方 external-ceph.env 导出脚本也会创建; 此处覆盖导出被跳过/失败的场景(手填路径)。
+        if _ceph_exec fs subvolumegroup ls "${EXT_FS}" 2>/dev/null | grep -q '"csi"'; then
+            ok "  默认 csi subvolume group 已存在(/volumes/csi)"
+        else
+            _ceph_exec fs subvolumegroup create "${EXT_FS}" csi >/dev/null 2>&1 \
+                && ok "  已创建默认 csi subvolume group(/volumes/csi)" \
+                || warn "  默认 csi subvolume group 创建失败(消费方静态管理卷 rootPath 将不可用)"
+        fi
+        _ceph_exec fs subvolumegroup pin "${EXT_FS}" csi distributed 1 >/dev/null 2>&1 || true
         unset _fp _fp_pool _fp_pg _FS_CR _FS_ACTIVE _fi
     else
         say "  外部 CephFS 跳过(CEPHFS_ENABLED=${CEPHFS_ENABLED:-false}; 设 true 可同时预定义外部 CephFS)"

@@ -13,7 +13,7 @@ deployments/cubestack-addon/rook/
 ├── cephfs/     # CephFilesystem cephfs + CephFS StorageClass 两变体 + subvolume groups(§7.2/§7.7-7.8/§9)
 │   ├── 01-cephfilesystem.yaml
 │   ├── 02-storageclass-cephfs.yaml   # cephfs-ephemeral / cephfs-durable
-│   └── 03-subvolumegroups.yaml       # ephemeral / durable group(§9.1)
+│   └── 03-subvolumegroups.yaml       # csi / ephemeral / durable group(§9.1)
 ├── rgw/        # CephObjectStore s3-store / RGW + Model 仓库用户与桶策略(§7.3/§10)
 │   ├── 01-cephobjectstore-s3-store.yaml
 │   ├── 02-cephobjectstoreuser-model.yaml  # rgw-model-admin / rgw-model-reader(§10.4)
@@ -36,7 +36,7 @@ deployments/cubestack-addon/rook/
 | `cephfs/02-*` | `cephfs-ephemeral`(Delete/Immediate) | 工作区动态 CephFS PVC §7.7 |
 | `cephfs/02-*` | `cephfs-durable`(Retain/Immediate) | 平台共享资产 §7.8 |
 | `rgw/01-*` | CephObjectStore `s3-store` | 对象存储/Model 仓库(preservePoolsOnDelete)§7.3 |
-| `cephfs/03-*` | CephFilesystemSubVolumeGroup `ephemeral`/`durable` | 工作区/平台共享生命周期划分(§9.1) |
+| `cephfs/03-*` | CephFilesystemSubVolumeGroup `csi`/`ephemeral`/`durable` | `csi`=CSI 默认组(静态管理卷 `/volumes/csi`); 工作区/平台共享生命周期划分(§9.1) |
 | `rgw/02-*` | CephObjectStoreUser `rgw-model-admin`/`rgw-model-reader` | Model 仓库两个全局角色(§10.4) |
 | `rgw/reader-policy.json` | 桶只读策略模板 | per-model 桶授权给 reader(§10.3) |
 | `external/01-*` | Service `rook-ceph-mon-<id>-external` | mon 对外暴露(6789, NodePort/LB, __TYPE__ 占位)§3.3 |

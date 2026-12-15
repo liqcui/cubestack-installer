@@ -71,6 +71,14 @@ chk_contains "ceph-rbd-ephemeral" "name: ceph-rbd-ephemeral" "${sc}"
 chk_contains "默认 SC 标记" "storageclass.kubernetes.io/is-default-class" "${sc}"
 chk_contains "ceph-block" "name: ceph-block" "${sc}"
 
+echo "== ⑤b csi subvolume group 显式创建(静态管理卷 rootPath=/volumes/csi) =="
+svg="$(render 1 1 osd false 1 false 1 cephfs/03-subvolumegroups.yaml)"
+csi_block="$(printf '%s\n' "${svg}" | awk '/name: csi/{f=1} f{print} f&&/^---/{exit}')"
+chk_contains "csi group" "name: csi" "${csi_block}"
+chk_contains "csi group fs" "filesystemName: cephfs" "${csi_block}"
+chk_contains "ephemeral 保留" "name: ephemeral" "${svg}"
+chk_contains "durable 保留" "name: durable" "${svg}"
+
 echo "== ⑥ 无未替换占位符 =="
 chk_not_contains "无双下划线占位" "__REPLICAS__" "${out}"
 chk_not_contains "无故障域占位" "__FAILURE_DOMAIN__" "${out}"
@@ -86,6 +94,7 @@ chk_contains "已有 FS 池纠正规则" 'osd pool set "${_fp_pool}" crush_rule 
 chk_contains "host 模式创建 host 域规则" 'osd crush rule create-replicated "${_ext_rule}" default host' "$(cat "${EXPOSE}")"
 chk_contains "已有 RBD 池切换规则" 'osd pool set "${EXT_RBD_POOL}" crush_rule "${_ext_rule}"' "$(cat "${EXPOSE}")"
 chk_contains "独立 apply 补有效 profile" 'ceph_apply_effective_spec "${_expose_topo}"' "$(cat "${EXPOSE}")"
+chk_contains "外部 FS 默认 csi group" 'fs subvolumegroup create "${EXT_FS}" csi' "$(cat "${EXPOSE}")"
 
 echo "== ⑧ 单节点默认池(.mgr)使用 osd 故障域规则 =="
 CEPH_MOD="${REPO_ROOT}/deployments/scripts/modules/03_addon/02_ceph.sh"
